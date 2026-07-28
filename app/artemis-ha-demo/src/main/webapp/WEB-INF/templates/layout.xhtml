@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title><ui:insert name="title">Artemis HA demo</ui:insert></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&amp;family=Red+Hat+Text:wght@400;700&amp;family=Red+Hat+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+    <h:outputStylesheet name="css/app.css"/>
+</h:head>
+<h:body>
+    <div class="shell">
+        <header class="topbar">
+            <div>
+                <h1 class="brand"><span>Red Hat</span> Artemis HA demo</h1>
+                <p class="meta">
+                    Host <strong>#{nodeHost}</strong> · Node <strong>#{nodeName}</strong>
+                    · Queue <span class="mono">DemoQueue</span>
+                </p>
+            </div>
+            <nav class="nav">
+                <h:link outcome="/send" value="Send messages"
+                        styleClass="#{view.viewId.contains('/send') ? 'active' : ''}"/>
+                <h:link outcome="/monitor" value="Monitor queue"
+                        styleClass="#{view.viewId.contains('/monitor') ? 'active' : ''}"/>
+            </nav>
+        </header>
+
+        <h:messages globalOnly="true" layout="list" styleClass="messages"
+                    infoClass="info" warnClass="warn" errorClass="error"/>
+
+        <ui:insert name="content"/>
+
+        <footer>
+            JBoss EAP 8 domain · Artemis <strong>shared-store</strong> live/backup
+            · LIVE UI on :8080 · shared journal <code>/var/lib/artemis-shared</code>.
+            Pending messages live on <code>DemoQueue</code>; mark-as-read moves them to <code>DemoQueue.Read</code>.
+        </footer>
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,24 @@
+# Build artifacts / local EAP bits (never commit the product zip)
+jboss-eap-8.0.0.zip
+jboss-eap-8.1.0.zip
+jboss-eap-8.1.7.zip
+*.real
+**/target/
+*.war
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Runtime leftovers
+*.log
+domain/data/
+domain/log/
+domain/tmp/
+
+# Artemis shared-store journal (keep directory, ignore contents)
+data/artemis-shared/**
+!data/artemis-shared/.gitkeep

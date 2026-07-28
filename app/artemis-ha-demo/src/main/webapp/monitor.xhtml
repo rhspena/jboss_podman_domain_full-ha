@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:param name="nodeName" value="#{monitorBean.node}"/>
+    <ui:param name="nodeHost" value="#{monitorBean.host}"/>
+
+    <ui:define name="title">Monitor queue · Artemis HA demo</ui:define>
+
+    <ui:define name="content">
+        <div class="stats">
+            <div class="stat">
+                <div class="label">Pending</div>
+                <div class="value">#{monitorBean.pendingCount}</div>
+            </div>
+            <div class="stat">
+                <div class="label">Read</div>
+                <div class="value">#{monitorBean.readCount}</div>
+            </div>
+            <div class="stat">
+                <div class="label">Browsed on</div>
+                <div class="value" style="font-size:1.1rem">#{monitorBean.node}</div>
+            </div>
+        </div>
+
+        <h:form id="monitorForm">
+            <div class="actions" style="margin-bottom:1rem">
+                <h:commandButton value="Refresh" action="#{monitorBean.refresh}" styleClass="btn btn-ghost"/>
+                <h:commandButton value="Consume next" action="#{monitorBean.consumeNext}" styleClass="btn"/>
+                <h:commandButton value="Consume all pending" action="#{monitorBean.consumeAll}"
+                                 styleClass="btn btn-danger"
+                                 onclick="return confirm('Delete all pending messages from DemoQueue?');"/>
+                <h:link outcome="/send" value="Send more" styleClass="btn btn-primary"/>
+            </div>
+
+            <section class="panel">
+                <h2>Pending on DemoQueue <span class="badge badge-pending">unread</span></h2>
+                <p>Shared-store HA: one logical journal. Browse on the <strong>LIVE</strong> broker
+                   (#{monitorBean.node}). Messages are visible here for the whole pair — not a
+                   per-node copy. After failover the backup activates the <em>same</em> store.
+                   <strong>Mark as read</strong> moves a message to <code>DemoQueue.Read</code>.</p>
+
+                <h:panelGroup rendered="#{empty monitorBean.pending}">
+                    <p class="empty">No pending messages. Send some from the Send page.</p>
+                </h:panelGroup>
+
+                <h:dataTable value="#{monitorBean.pending}" var="msg"
+                             rendered="#{not empty monitorBean.pending}"
+                             styleClass="msg-table">
+                    <h:column>
+                        <f:facet name="header">Body</f:facet>
+                        #{msg.body}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Priority</f:facet>
+                        #{msg.priority}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Timestamp</f:facet>
+                        <span class="mono">#{msg.timestampIso}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">JMSMessageID</f:facet>
+                        <span class="mono">#{msg.messageId}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <div class="row-actions">
+                            <h:commandButton value="Mark as read"
+                                             action="#{monitorBean.markAsRead(msg.messageId)}"
+                                             styleClass="btn btn-success"/>
+                            <h:commandButton value="Discard"
+                                             action="#{monitorBean.discard(msg.messageId)}"
+                                             styleClass="btn btn-danger"
+                                             onclick="return confirm('Discard this message?');"/>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+            </section>
+
+            <section class="panel">
+                <h2>Read messages <span class="badge badge-read">DemoQueue.Read</span></h2>
+                <p>Messages moved here when marked as read. You can purge them when finished.</p>
+
+                <h:panelGroup rendered="#{empty monitorBean.read}">
+                    <p class="empty">No read messages yet.</p>
+                </h:panelGroup>
+
+                <h:dataTable value="#{monitorBean.read}" var="msg"
+                             rendered="#{not empty monitorBean.read}">
+                    <h:column>
+                        <f:facet name="header">Body</f:facet>
+                        #{msg.body}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Timestamp</f:facet>
+                        <span class="mono">#{msg.timestampIso}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">JMSMessageID</f:facet>
+                        <span class="mono">#{msg.messageId}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <h:commandButton value="Purge"
+                                         action="#{monitorBean.purgeRead(msg.messageId)}"
+                                         styleClass="btn btn-ghost"/>
+                    </h:column>
+                </h:dataTable>
+            </section>
+        </h:form>
+    </ui:define>
+</ui:composition>
+</html>

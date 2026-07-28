@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:param name="nodeName" value="#{sendBean.node}"/>
+    <ui:param name="nodeHost" value="#{sendBean.host}"/>
+
+    <ui:define name="title">Send messages · Artemis HA demo</ui:define>
+
+    <ui:define name="content">
+        <div class="stats">
+            <div class="stat">
+                <div class="label">Pending on DemoQueue</div>
+                <div class="value">#{sendBean.pendingCount}</div>
+            </div>
+            <div class="stat">
+                <div class="label">This node</div>
+                <div class="value" style="font-size:1.1rem">#{sendBean.node}</div>
+            </div>
+        </div>
+
+        <section class="panel">
+            <h2>Send messages to the queue</h2>
+            <p>Artemis runs <strong>active/passive</strong> (shared-store). While the primary is up,
+               use this <strong>LIVE</strong> node (#{sendBean.node}) for send/monitor.
+               The backup node shares the same journal under <code>/var/lib/artemis-shared</code>
+               and only becomes active after failover.</p>
+
+            <h:form id="sendForm">
+                <h:outputLabel for="body" value="Message body"/>
+                <h:inputTextarea id="body" value="#{sendBean.body}" required="true"
+                                 requiredMessage="Message body is required"/>
+
+                <h:outputLabel for="count" value="Count (1–50)"/>
+                <h:inputText id="count" value="#{sendBean.count}" converterMessage="Count must be a number"/>
+
+                <h:outputLabel for="priority" value="JMS priority (0–9)"/>
+                <h:inputText id="priority" value="#{sendBean.priority}"/>
+
+                <div class="actions">
+                    <h:commandButton value="Send to DemoQueue" action="#{sendBean.send}"
+                                     styleClass="btn btn-primary"/>
+                    <h:link outcome="/monitor" value="Go to monitor" styleClass="btn btn-ghost"/>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>
+</html>

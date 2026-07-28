@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>Session refreshed · Artemis HA demo</title>
+    <meta http-equiv="refresh" content="0;url=monitor.xhtml"/>
+</h:head>
+<h:body>
+    <f:metadata>
+        <f:viewAction action="/monitor?faces-redirect=true"/>
+    </f:metadata>
+    <p>Your form session expired (common when switching between node 1 and node 2).
+       Redirecting to a fresh monitor page…</p>
+    <p><a href="monitor.xhtml">Monitor</a> · <a href="send.xhtml">Send</a></p>
+</h:body>
+</html>

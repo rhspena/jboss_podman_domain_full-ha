@@ -1,0 +1,48 @@
+services:
+  eap-primary:
+    image: localhost/eap8-domain:latest
+    container_name: eap-primary
+    hostname: eap-primary
+    environment:
+      EAP_ROLE: primary
+      NODE_ID: primary
+      TX_NODE_ID: primary
+    ports:
+      - "9990:9990"
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ./data/artemis-shared:/var/lib/artemis-shared:U,z
+    networks:
+      - eap-domain-net
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9990'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  eap-secondary:
+    image: localhost/eap8-domain:latest
+    container_name: eap-secondary
+    hostname: eap-secondary
+    depends_on:
+      eap-primary:
+        condition: service_healthy
+    environment:
+      EAP_ROLE: secondary
+      NODE_ID: secondary
+      TX_NODE_ID: secondary
+      PRIMARY_ADDRESS: eap-primary
+    ports:
+      - "8081:8080"
+      - "8444:8443"
+      - "9991:9990"
+    volumes:
+      - ./data/artemis-shared:/var/lib/artemis-shared:U,z
+    networks:
+      - eap-domain-net
+
+networks:
+  eap-domain-net:
+    name: eap-domain-net
